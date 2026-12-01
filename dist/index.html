@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#343434" />
+  <meta name="description" content="Acesse o Industrial Control Tower e acompanhe sua operação industrial em uma única visão." />
+  <title>Acesso | Industrial Control Tower</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-body);
+    }
+
+    .font-heading {
+      font-family: var(--font-heading);
+      letter-spacing: -.045em;
+    }
+
+    .outer-stage {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 48%, rgba(69, 87, 116, .62) 0%, rgba(44, 55, 77, .32) 42%, transparent 72%), #111925;
+    }
+
+    .outer-stage::before,
+    .outer-stage::after {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      pointer-events: none;
+    }
+
+    .outer-stage::before {
+      background: radial-gradient(circle at 17% 24%, rgba(0, 199, 122, .22), transparent 24%), radial-gradient(circle at 82% 76%, rgba(7, 135, 238, .24), transparent 27%), radial-gradient(ellipse at 76% 18%, rgba(0, 169, 200, .13), transparent 32%);
+      filter: blur(30px);
+    }
+
+    .outer-stage::after {
+      background-image: linear-gradient(rgba(188, 211, 235, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(188, 211, 235, .035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse at center, black 8%, transparent 76%);
+      opacity: .5;
+    }
+
+    .tower-shell {
+      z-index: 1;
+      background: linear-gradient(135deg, rgba(39, 56, 79, .66), rgba(23, 37, 59, .58));
+      -webkit-backdrop-filter: blur(24px) saturate(135%);
+      backdrop-filter: blur(24px) saturate(135%);
+      box-shadow: 0 36px 110px rgba(5, 15, 34, .42), 0 0 80px rgba(77, 111, 151, .18), inset 0 1px 0 rgba(255, 255, 255, .13);
+      animation: shell-arrive .9s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .ribbon-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      animation: ribbon-drift 5s ease-in-out infinite alternate;
+      transform-origin: center;
+    }
+
+    .glass-card {
+      background: rgba(25, 38, 60, .77);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(5, 15, 34, .24);
+      animation: card-glow 3.5s 1.5s ease-in-out infinite;
+    }
+
+    .field {
+      background: linear-gradient(110deg, rgba(47, 61, 84, .92), rgba(34, 48, 71, .9));
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .field:focus {
+      outline: none;
+      border-color: #00c77a;
+      box-shadow: 0 0 0 3px rgba(0, 199, 122, .18);
+      background: rgba(38, 56, 82, .98);
+    }
+
+    .panel-enter {
+      animation: enter .55s cubic-bezier(.2, .75, .25, 1) both;
+    }
+
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at 50% 45%, #39465f 0%, #2c374d 72%);
+      transition: opacity .65s ease, visibility .65s ease;
+    }
+
+    .loading-screen.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-mark {
+      animation: loader-breathe 1.5s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(0, 199, 122, .3));
+    }
+
+    .loader-track {
+      overflow: hidden;
+    }
+
+    .loader-progress {
+      transform-origin: left;
+      animation: load-progress 1.8s cubic-bezier(.4, 0, .2, 1) both;
+    }
+
+    @keyframes loader-breathe {
+
+      0%,
+      100% {
+        transform: scale(.94);
+        opacity: .75;
+      }
+
+      50% {
+        transform: scale(1.06);
+        opacity: 1;
+      }
+    }
+
+    @keyframes load-progress {
+      from {
+        transform: scaleX(0);
+      }
+
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    @keyframes enter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(.985);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes shell-arrive {
+      0% {
+        opacity: 0;
+        transform: translateY(34px) scale(.975);
+        filter: blur(8px);
+      }
+
+      70% {
+        filter: blur(0);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .tower-shell header {
+      animation: content-arrive .7s .18s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .tower-shell .order-2 {
+      animation: content-arrive .8s .32s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .tower-shell .glass-card {
+      animation: content-arrive .8s .48s cubic-bezier(.16, 1, .3, 1) both, card-glow 3.5s 1.5s ease-in-out infinite;
+    }
+
+    @keyframes content-arrive {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes ribbon-drift {
+      from {
+        transform: translateX(-18px) translateY(-8px) scale(1.015);
+      }
+
+      to {
+        transform: translateX(18px) translateY(8px) scale(1.015);
+      }
+    }
+
+    @keyframes card-glow {
+
+      0%,
+      100% {
+        box-shadow: 0 20px 50px rgba(5, 15, 34, .24), 0 0 0 rgba(0, 199, 122, 0);
+        border-color: rgba(255, 255, 255, .045);
+      }
+
+      50% {
+        box-shadow: 0 24px 58px rgba(5, 15, 34, .32), 0 0 28px rgba(0, 199, 122, .16);
+        border-color: rgba(0, 199, 122, .22);
+      }
+    }
+
+    .primary-button,
+    #demoButton {
+      transition: transform .22s ease, filter .22s ease, box-shadow .22s ease, background-color .22s ease;
+    }
+
+    .primary-button:hover,
+    #demoButton:hover {
+      transform: translateY(-2px);
+    }
+
+    .primary-button {
+      background: linear-gradient(105deg, #00bd73 0%, #00a9c8 55%, #0787ee 100%);
+      background-size: 220% 100%;
+      animation: gradient-flow 3.2s ease-in-out infinite alternate, button-glow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes gradient-flow {
+      from {
+        background-position: 0% 50%;
+      }
+
+      to {
+        background-position: 100% 50%;
+      }
+    }
+
+    @keyframes button-glow {
+
+      0%,
+      100% {
+        box-shadow: 0 8px 24px rgba(0, 199, 122, .12);
+      }
+
+      50% {
+        box-shadow: 0 8px 30px rgba(0, 169, 200, .38);
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .tower-shell {
+        min-height: 0;
+        height: auto;
+        max-width: 760px;
+      }
+
+      .tower-shell > div.grid {
+        min-height: 0;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.5rem;
+        padding: 2rem clamp(1.25rem, 5vw, 3rem) 2rem;
+      }
+
+      .tower-shell footer {
+        position: relative;
+        inset: auto;
+        padding: 0 clamp(1.25rem, 5vw, 3rem) 1.5rem;
+      }
+
+      .tower-shell .order-2 {
+        padding-bottom: 0;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .outer-stage {
+        align-items: flex-start;
+        padding: .75rem;
+      }
+
+      .tower-shell {
+        min-height: calc(100svh - 1.5rem);
+        border-radius: 22px;
+      }
+
+      .tower-shell header {
+        padding: 1.25rem 1.25rem 0;
+      }
+
+      .tower-shell > div.grid {
+        gap: 2rem;
+        padding: 1.75rem 1.25rem 2rem;
+      }
+
+      .tower-shell footer {
+        gap: .75rem;
+        padding: 0 1.25rem 1.25rem;
+        font-size: 8px;
+      }
+
+      .ribbon-art {
+        top: 28%;
+        height: 42%;
+        opacity: .48;
+      }
+
+      .glass-card {
+        padding: 1.5rem 1.25rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+  </style>
+  <script type="module" crossorigin src="/assets/index-h2RKs0nb.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-DtXHhZxs.css">
+</head>
+
+<body class="min-h-screen text-white antialiased">
+  <div id="loadingScreen" class="loading-screen" role="status" aria-label="Carregando Industrial Control Tower">
+    <div class="flex flex-col items-center px-6 text-center">
+      <svg class="loader-mark h-14 w-14" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="loaderMark" x1="8" y1="7" x2="34" y2="29" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#00c77a" />
+            <stop offset="1" stop-color="#0787ee" />
+          </linearGradient>
+        </defs>
+        <path d="M9 27V19.5A12.5 12.5 0 0 1 21.5 7 12.5 12.5 0 0 1 34 19.5 12.5 12.5 0 0 1 21.5 32H17" stroke="url(#loaderMark)" stroke-width="5.5" stroke-linecap="square" />
+        <path d="M17 32H7" stroke="#0787ee" stroke-width="5.5" stroke-linecap="square" />
+      </svg>
+      <p class="mt-5 font-heading text-xs font-bold tracking-[.2em] text-white">INDUSTRIAL CONTROL TOWER</p>
+      <p class="mt-2 text-[10px] tracking-[.12em] text-white/50">PREPARANDO SUA OPERAÇÃO</p>
+      <div class="loader-track mt-5 h-[2px] w-40 rounded-full bg-white/10">
+        <div class="loader-progress h-full rounded-full bg-gradient-to-r from-emerald-400 to-sky-500"></div>
+      </div>
+    </div>
+  </div>
+  <main class="outer-stage flex min-h-[100svh] items-center justify-center p-4 sm:p-8 lg:p-12">
+    <section class="tower-shell relative isolate min-h-[min(760px,calc(100svh-64px))] w-full max-w-[1240px] overflow-hidden rounded-[28px] border border-white/[.12]" aria-label="Industrial Control Tower">
+      <svg class="ribbon-art" viewBox="0 0 1024 666" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="steel" x1="0" y1="0" x2="1" y2=".25">
+            <stop stop-color="#17243a" />
+            <stop offset=".23" stop-color="#006d6c" />
+            <stop offset=".39" stop-color="#1d2c43" />
+            <stop offset=".61" stop-color="#087d9c" />
+            <stop offset=".78" stop-color="#21334c" />
+            <stop offset="1" stop-color="#263a57" />
+          </linearGradient>
+          <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+            <stop stop-color="#00c77a" />
+            <stop offset=".25" stop-color="#00c77a" />
+            <stop offset=".5" stop-color="#f2f8ff" />
+            <stop offset=".74" stop-color="#049fe0" />
+            <stop offset="1" stop-color="#0787ee" />
+          </linearGradient>
+          <linearGradient id="ember" x1="0" y1="0" x2="1" y2="0">
+            <stop stop-color="#25334b" />
+            <stop offset=".35" stop-color="#00c77a" />
+            <stop offset=".55" stop-color="#0787ee" />
+            <stop offset=".83" stop-color="#00a9c8" />
+            <stop offset="1" stop-color="#25334b" />
+          </linearGradient>
+          <filter id="softGlow" x="-20%" y="-80%" width="140%" height="260%">
+            <feGaussianBlur stdDeviation="7" />
+          </filter>
+        </defs>
+        <path d="M-35 352 C105 379 170 298 283 326 C374 349 385 398 500 348 C612 300 657 283 760 324 C853 361 936 328 1060 344 L1060 455 C916 424 860 491 740 442 C646 405 595 386 495 433 C364 495 341 405 249 391 C150 375 79 460 -35 417Z" fill="url(#steel)" opacity=".95" />
+        <path d="M-30 371 C110 398 174 322 282 345 C382 366 397 415 503 367 C617 316 655 306 761 346 C872 388 937 350 1055 368" fill="none" stroke="url(#edge)" stroke-width="3" opacity=".82" />
+        <path d="M-30 421 C93 455 172 363 260 383 C361 406 374 467 493 419 C609 372 650 354 750 396 C866 445 940 402 1055 422" fill="none" stroke="#0b1014" stroke-width="18" opacity=".9" filter="url(#softGlow)" />
+        <path d="M-30 421 C93 455 172 363 260 383 C361 406 374 467 493 419 C609 372 650 354 750 396 C866 445 940 402 1055 422" fill="none" stroke="url(#ember)" stroke-width="2.2" opacity=".86" />
+        <path d="M-30 438 C90 468 171 390 268 403 C367 416 383 479 500 439 C612 400 660 376 752 414 C865 461 946 423 1055 443" fill="none" stroke="#a8c5c8" stroke-width="1.2" opacity=".55" />
+        <path d="M-25 354 C102 386 165 310 283 334 C379 354 395 403 501 356 C611 307 659 293 758 332 C862 371 936 338 1050 354" fill="none" stroke="#f3f4eb" stroke-width="1" opacity=".28" />
+      </svg>
+      <header class="relative z-10 flex items-center justify-between px-7 pt-7 sm:px-12 sm:pt-12"><a href="/" class="group flex items-center gap-3" aria-label="Industrial Control Tower, início"><span class="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[.035] transition group-hover:border-white/25"><svg viewBox="0 0 40 40" class="h-8 w-8" fill="none" aria-hidden="true">
+              <path d="M9 27V19.5A12.5 12.5 0 0 1 21.5 7 12.5 12.5 0 0 1 34 19.5 12.5 12.5 0 0 1 21.5 32H17" stroke="url(#brandMark)" stroke-width="5.5" stroke-linecap="square" />
+              <path d="M17 32H7" stroke="#0787ee" stroke-width="5.5" stroke-linecap="square" />
+              <defs>
+                <linearGradient id="brandMark" x1="8" y1="7" x2="34" y2="29" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#00c77a" />
+                  <stop offset="1" stop-color="#0787ee" />
+                </linearGradient>
+              </defs>
+            </svg></span><span class="font-heading text-[10px] font-extrabold leading-[1.15] tracking-[.13em] text-white/80">INDUSTRIAL<br><span class="text-white">CONTROL TOWER</span></span></a>
+        <div class="hidden items-center gap-2 text-[10px] font-medium tracking-wide text-white/45 sm:flex"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> AMBIENTE DE SIMULAÇÃO</div>
+      </header>
+      <div class="relative z-10 mx-auto grid min-h-[calc(min(760px,100svh-64px)-112px)] w-full max-w-6xl items-center justify-items-center gap-10 px-7 pb-16 pt-8 sm:px-12 md:grid-cols-[1fr_410px] md:gap-12 md:px-14 md:pb-20 md:pt-4">
+        <section class="order-2 w-full max-w-[440px] pb-2 text-center md:order-1 md:justify-self-center md:pb-10 md:text-left">
+          <p class="mb-4 text-[10px] font-bold uppercase tracking-[.28em] text-[#92a9b5]">Uma visão. Toda a operação.</p>
+          <h1 class="font-heading text-[42px] font-extrabold leading-[1.02] tracking-[-.055em] text-white sm:text-[54px]">BEM-VINDO<br /><span class="text-white/90">À OPERAÇÃO.</span></h1>
+          <div class="mt-6 flex flex-wrap justify-center gap-2.5 text-[10px] text-white/65 md:justify-start"><span class="rounded-full border border-white/10 bg-white/[.035] px-3 py-1.5">Visibilidade em tempo real</span><span class="rounded-full border border-white/10 bg-white/[.035] px-3 py-1.5">Alertas operacionais</span></div><a href="#sobre" class="primary-button mt-8 inline-flex h-11 items-center gap-3 rounded-full px-7 text-xs font-bold text-white shadow-lg transition hover:brightness-125 focus:outline-none focus:ring-2 focus:ring-white/40">Conheça a plataforma <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" aria-hidden="true">
+              <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg></a>
+        </section>
+        <section class="glass-card order-1 w-full max-w-[410px] rounded-[20px] border border-white/[.045] px-6 py-7 sm:px-8 sm:py-9 md:order-2 md:justify-self-center md:px-8 md:py-10" aria-label="Acesso à plataforma">
+          <div class="mb-6 text-center">
+            <p class="mb-1 text-[9px] font-bold uppercase tracking-[.2em] text-[#7f8993]">Industrial Control Tower</p>
+            <h2 id="formTitle" class="font-heading text-[25px] font-bold tracking-[-.04em] text-white">Acesse sua conta</h2>
+            <p id="formSubtitle" class="mt-1 text-xs text-[#a1aab5]">Entre para acompanhar sua operação.</p>
+          </div>
+          <div class="mb-6 flex justify-center gap-6 border-b border-white/[.09]" role="tablist" aria-label="Tipo de acesso"><button id="loginTab" type="button" role="tab" aria-selected="true" class="relative pb-3 text-xs font-semibold text-white">Entrar<span class="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-[#97b6ca]"></span></button><button id="registerTab" type="button" role="tab" aria-selected="false" class="pb-3 text-xs font-medium text-[#a0a8b1] transition hover:text-white">Criar conta</button></div>
+          <form id="authForm" class="panel-enter space-y-4" novalidate>
+            <div id="nameGroup" class="hidden"><label for="fullName" class="mb-2 block text-[11px] font-medium text-[#b5bdc6]">Nome completo</label><input id="fullName" name="name" type="text" autocomplete="name" placeholder="Ex.: Mariana Costa" class="field h-11 w-full rounded-full border border-white/[.045] px-4 text-xs text-white placeholder:text-[#929ca9] transition" /></div>
+            <div><label for="email" class="mb-2 block text-[11px] font-medium text-[#b5bdc6]">E-mail corporativo</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="nome@empresa.com" class="field h-11 w-full rounded-full border border-white/[.045] px-4 text-xs text-white placeholder:text-[#929ca9] transition" /></div>
+            <div>
+              <div class="mb-2 flex items-center justify-between"><label for="password" class="text-[11px] font-medium text-[#b5bdc6]">Senha</label><button id="forgotButton" type="button" class="text-[10px] text-[#a9b6c1] transition hover:text-white">Esqueceu a senha?</button></div>
+              <div class="relative"><input id="password" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Digite sua senha" class="field h-11 w-full rounded-full border border-white/[.045] px-4 pr-12 text-xs text-white placeholder:text-[#929ca9] transition" /><button id="togglePassword" type="button" aria-label="Mostrar senha" class="absolute inset-y-0 right-0 grid w-11 place-items-center text-[#aeb7c1] transition hover:text-white"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" aria-hidden="true">
+                    <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.5" />
+                    <circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.5" />
+                  </svg></button></div>
+            </div>
+            <div id="confirmGroup" class="hidden"><label for="confirmPassword" class="mb-2 block text-[11px] font-medium text-[#b5bdc6]">Confirme sua senha</label><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Digite novamente sua senha" class="field h-11 w-full rounded-full border border-white/[.045] px-4 text-xs text-white placeholder:text-[#929ca9] transition" /></div>
+            <div id="rememberRow" class="flex items-center justify-between py-1"><label class="flex cursor-pointer items-center gap-2 text-[10px] text-[#aeb7c1]"><input type="checkbox" class="h-3.5 w-3.5 accent-[#8baabe]" /> Manter conectado</label><span class="flex items-center gap-1.5 text-[10px] text-[#aeb7c1]"><svg viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" aria-hidden="true">
+                  <path d="M5 9V6.5a5 5 0 0 1 10 0V9m-11 0h12v8H4V9Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                </svg> Acesso seguro</span></div>
+            <div id="message" class="hidden rounded-lg border border-white/10 px-3 py-2.5 text-xs" role="status" aria-live="polite"></div><button id="submitButton" type="submit" class="primary-button flex h-11 w-full items-center justify-center gap-2 rounded-full text-xs font-bold text-white transition hover:brightness-125 active:scale-[.99]"><span id="submitText">Entrar</span><svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" aria-hidden="true">
+                <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg></button>
+          </form>
+          <button id="demoButton" type="button" class="mt-3 h-10 w-full rounded-full border border-white/[.09] text-[11px] font-semibold text-[#c0c6cd] transition hover:border-white/20 hover:bg-white/[.04] hover:text-white">Explorar demonstração</button>
+          <p class="mt-4 text-center text-[9px] leading-4 text-[#9ba5b0]">Ao continuar, você concorda com nossos <a href="#termos" class="text-[#c4cbd2] underline underline-offset-2 hover:text-white">Termos de uso</a> e <a href="#privacidade" class="text-[#c4cbd2] underline underline-offset-2 hover:text-white">Política de privacidade</a>.</p>
+        </section>
+      </div>
+      <footer class="relative z-10 flex items-center justify-between px-7 pb-6 text-[9px] text-[#a3adb8] sm:px-12 md:absolute md:bottom-0 md:left-0 md:right-0 md:pb-8"><span>© 2026 Industrial Control Tower</span><span class="hidden sm:inline">Dados fictícios · Ambiente de simulação</span></footer>
+      <div id="sobre" class="sr-only">Plataforma de monitoramento integrado da operação industrial.</div>
+    </section>
+  </main>
+  <script>
+    const loadingScreen = document.getElementById('loadingScreen');
+    window.addEventListener('load', () => window.setTimeout(() => loadingScreen.classList.add('is-hidden'), 1900));
+    const loginTab = document.getElementById('loginTab');
+    const registerTab = document.getElementById('registerTab');
+    const form = document.getElementById('authForm');
+    const message = document.getElementById('message');
+    let mode = 'login';
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const isRegister = mode === 'register';
+      document.getElementById('formTitle').textContent = isRegister ? 'Crie sua conta' : 'Acesse sua conta';
+      document.getElementById('formSubtitle').textContent = isRegister ? 'Configure seu acesso à plataforma.' : 'Entre para acompanhar sua operação.';
+      document.getElementById('nameGroup').classList.toggle('hidden', !isRegister);
+      document.getElementById('confirmGroup').classList.toggle('hidden', !isRegister);
+      document.getElementById('rememberRow').classList.toggle('hidden', isRegister);
+      document.getElementById('forgotButton').classList.toggle('hidden', isRegister);
+      document.getElementById('submitText').textContent = isRegister ? 'Criar minha conta' : 'Entrar';
+      document.getElementById('password').autocomplete = isRegister ? 'new-password' : 'current-password';
+      document.getElementById('confirmPassword').required = isRegister;
+      loginTab.setAttribute('aria-selected', String(!isRegister));
+      registerTab.setAttribute('aria-selected', String(isRegister));
+      loginTab.className = isRegister ? 'pb-3 text-xs font-medium text-[#777e85] transition hover:text-white' : 'relative pb-3 text-xs font-semibold text-white';
+      registerTab.className = isRegister ? 'relative pb-3 text-xs font-semibold text-white' : 'pb-3 text-xs font-medium text-[#777e85] transition hover:text-white';
+      loginTab.innerHTML = isRegister ? 'Entrar' : 'Entrar<span class="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-[#97b6ca]"></span>';
+      registerTab.innerHTML = isRegister ? 'Criar conta<span class="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-[#97b6ca]"></span>' : 'Criar conta';
+      message.classList.add('hidden');
+      form.classList.remove('panel-enter');
+      void form.offsetWidth;
+      form.classList.add('panel-enter');
+    }
+    loginTab.addEventListener('click', () => setMode('login'));
+    registerTab.addEventListener('click', () => setMode('register'));
+    document.getElementById('togglePassword').addEventListener('click', () => {
+      const field = document.getElementById('password');
+      const show = field.type === 'password';
+      field.type = show ? 'text' : 'password';
+      document.getElementById('togglePassword').setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
+    });
+
+    function showMessage(text, type = 'info') {
+      message.textContent = text;
+      message.className = 'rounded-lg border px-3 py-2.5 text-xs ' + (type === 'success' ? 'border-emerald-500/20 bg-emerald-950/40 text-emerald-200' : 'border-amber-500/20 bg-amber-950/30 text-amber-100');
+    }
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const emailField = document.getElementById('email');
+      const email = emailField.value.trim();
+      const password = document.getElementById('password').value;
+      if (!email || !password) {
+        showMessage('Preencha seu e-mail e sua senha para continuar.');
+        return;
+      }
+      if (!emailField.checkValidity()) {
+        showMessage('Informe um e-mail válido para continuar.');
+        return;
+      }
+      if (mode === 'register') {
+        const name = document.getElementById('fullName').value.trim();
+        const confirm = document.getElementById('confirmPassword').value;
+        if (!name) {
+          showMessage('Informe seu nome completo para criar a conta.');
+          return;
+        }
+        if (password.length < 6) {
+          showMessage('Sua senha precisa ter pelo menos 6 caracteres.');
+          return;
+        }
+        if (password !== confirm) {
+          showMessage('As senhas não correspondem. Confira e tente novamente.');
+          return;
+        }
+        showMessage('Cadastro validado. Conecte um serviço de autenticação para criar sua conta.', 'success');
+      } else showMessage('A interface está pronta. Conecte um serviço de autenticação para acessar sua conta.');
+    });
+    document.getElementById('forgotButton').addEventListener('click', () => showMessage('A recuperação de senha poderá ser ativada quando o serviço de autenticação estiver conectado.'));
+    document.getElementById('demoButton').addEventListener('click', () => showMessage('A demonstração estará disponível quando o painel operacional for conectado.'));
+
+  </script>
+</body>
+
+</html>

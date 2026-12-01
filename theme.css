@@ -1,0 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --color-primary: #00c77a;
+  --color-primary-contrast: #ffffff;
+  --color-bg: #2c374d;
+  --color-surface: #202c42;
+  --color-text: #f4f7fb;
+  --color-muted: #aab6c8;
+  --font-heading: 'Space Grotesk', sans-serif;
+  --font-body: 'Outfit', sans-serif;
+  --radius: 1.25rem;
+}
